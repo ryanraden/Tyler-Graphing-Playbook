@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tyler's Math Playbook — Linear Relations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0b0c10;--bg2:#12141a;--bg3:#1a1d26;
+  --border:rgba(255,255,255,0.07);--border-hi:rgba(255,255,255,0.14);
+  --text:#e8eaf0;--muted:#7a7f96;
+  --accent:#7c6af5;--accent2:#4ecdc4;--accent3:#f7b731;
+  --red:#ff6b6b;--green:#51cf66;--pink:#ff9ff3;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,106,245,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,245,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px 80px;}
+@media(max-width:600px){main{padding:0 16px 60px;}}
+
+/* ── HERO ── */
+.hero{padding:56px 0 36px;display:flex;flex-direction:column;gap:12px;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(124,106,245,0.12);border:1px solid rgba(124,106,245,0.3);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:500;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;width:fit-content;}
+.hero-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(32px,6vw,64px);font-weight:800;line-height:1.0;letter-spacing:-.02em;color:#fff;}
+h1 span{color:var(--accent);}
+.hero-sub{font-size:15px;color:var(--muted);max-width:520px;}
+
+/* ── SECTION ── */
+.section-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border-hi);}
+.chip{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:rgba(124,106,245,0.15);color:var(--accent);}
+.divider{height:1px;background:var(--border);margin:44px 0;}
+
+/* ── CYPHER ── */
+.cypher-card{background:var(--bg2);border:1px solid var(--border-hi);border-radius:20px;padding:30px;margin-bottom:44px;position:relative;overflow:hidden;}
+.cypher-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(124,106,245,0.15),transparent 70%);pointer-events:none;}
+.formula-box{font-family:'DM Mono',monospace;font-size:clamp(26px,5vw,50px);font-weight:500;text-align:center;padding:22px;background:rgba(124,106,245,0.08);border:1px solid rgba(124,106,245,0.2);border-radius:14px;margin:18px 0 24px;letter-spacing:.05em;color:#fff;}
+.fm{color:var(--accent);}.fb{color:var(--accent2);}.fy{color:var(--accent3);}.fx{color:var(--red);}
+.cypher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;}
+.ci{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s,transform .2s;}
+.ci:hover{border-color:var(--border-hi);transform:translateY(-2px);}
+.ci-sym{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;margin-bottom:5px;}
+.ci-label{font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;}
+.ci-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* intercept explainer */
+.sub-label{margin-top:20px;margin-bottom:6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+.int-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:600px){.int-grid{grid-template-columns:1fr;}}
+.int-box{border-radius:12px;padding:16px;}
+.int-y{background:rgba(78,205,196,0.07);border:1px solid rgba(78,205,196,0.22);}
+.int-x{background:rgba(255,159,243,0.07);border:1px solid rgba(255,159,243,0.22);}
+.int-title{font-weight:600;font-size:14px;margin-bottom:6px;}
+.int-y .int-title{color:var(--accent2);}
+.int-x .int-title{color:var(--pink);}
+.int-rule{font-family:'DM Mono',monospace;font-size:12px;background:rgba(0,0,0,0.25);border-radius:6px;padding:4px 10px;margin-bottom:8px;display:inline-block;}
+.int-steps{font-family:'DM Mono',monospace;font-size:11px;line-height:1.9;color:var(--muted);}
+.int-steps span{display:block;}
+.int-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px;}
+
+/* slope */
+.slope-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+@media(max-width:600px){.slope-grid{grid-template-columns:1fr;}}
+.slope-box{border-radius:12px;padding:14px;}
+.slope-pos{background:rgba(81,207,102,0.07);border:1px solid rgba(81,207,102,0.2);}
+.slope-neg{background:rgba(255,107,107,0.07);border:1px solid rgba(255,107,107,0.2);}
+.slope-icon{font-weight:700;font-size:14px;margin-bottom:4px;}
+.slope-pos .slope-icon{color:var(--green);}
+.slope-neg .slope-icon{color:var(--red);}
+.slope-label{font-weight:600;color:#fff;font-size:13px;}
+.slope-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ── STEPS ── */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:44px;}
+.step-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;gap:12px;transition:border-color .2s,transform .2s;}
+.step-card:hover{border-color:var(--border-hi);transform:translateY(-2px);}
+.step-num{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);background:rgba(124,106,245,0.12);padding:5px 8px;border-radius:8px;line-height:1;height:fit-content;margin-top:2px;}
+.step-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* ── EQ TABS ── */
+.eq-nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px;}
+.eq-btn{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;padding:7px 14px;background:var(--bg2);border:1px solid var(--border-hi);border-radius:10px;color:var(--muted);cursor:pointer;transition:all .18s;}
+.eq-btn:hover{color:var(--text);border-color:rgba(124,106,245,.4);}
+.eq-btn.active{background:rgba(124,106,245,.18);border-color:var(--accent);color:#fff;}
+.eq-panel{display:none;animation:fadeUp .25s ease;}
+.eq-panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── PANEL LAYOUT ── */
+.panel-layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start;}
+@media(max-width:740px){.panel-layout{grid-template-columns:1fr;}}
+.panel-left{display:flex;flex-direction:column;gap:14px;}
+
+/* table of values */
+.val-card{background:var(--bg2);border:1px solid var(--border-hi);border-radius:16px;overflow-x:auto;}
+.card-head{padding:11px 15px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.ch-purple{background:rgba(124,106,245,0.1);color:var(--accent);}
+.ch-teal{background:rgba(78,205,196,0.1);color:var(--accent2);}
+.ch-pink{background:rgba(255,159,243,0.08);color:var(--pink);}
+.val-table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:13px;}
+.val-table th{padding:7px 14px;text-align:center;color:var(--muted);font-size:11px;font-weight:500;border-bottom:1px solid var(--border);}
+.val-table td{padding:8px 14px;text-align:center;border-bottom:1px solid var(--border);color:var(--text);}
+.val-table tr:last-child td{border-bottom:none;}
+.val-table tr:hover td{background:rgba(255,255,255,.025);}
+.tx{color:var(--red)!important;}.tc{color:var(--muted)!important;font-size:12px!important;}.ty{color:var(--accent3)!important;font-weight:500!important;}
+
+/* breakdown */
+.bd-card{background:var(--bg2);border:1px solid var(--border-hi);border-radius:16px;overflow:hidden;}
+.bd-body{padding:0 14px;}
+.bd-row{padding:11px 0;border-bottom:1px solid var(--border);}
+.bd-row:last-child{border-bottom:none;}
+.bd-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.bd-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.bd-steps{font-family:'DM Mono',monospace;font-size:11px;line-height:1.9;padding:7px 10px;background:rgba(0,0,0,0.22);border-radius:7px;margin:5px 0;}
+.bd-steps span{display:block;color:var(--muted);}
+.bd-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px;}
+.badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+.bp{background:rgba(81,207,102,0.15);color:var(--green);}
+.bn{background:rgba(255,107,107,0.15);color:var(--red);}
+
+/* tip */
+.tip-card{background:rgba(247,183,49,0.06);border:1px solid rgba(247,183,49,0.2);border-radius:14px;padding:13px 15px;}
+.tip-head{font-size:11px;font-weight:600;color:var(--accent3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.tip-body{font-size:13px;color:#c8a84a;line-height:1.6;}
+
+/* graph */
+.graph-card{background:var(--bg2);border:1px solid var(--border-hi);border-radius:16px;width:100%;max-width:100%;overflow:hidden;}
+.graph-head{padding:13px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.graph-eq{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;}
+.graph-meta{font-size:12px;color:var(--muted);}
+.graph-body{padding:14px;}
+.chart-wrap{position:relative;height:300px;width:100%;max-width:100%;}
+.chart-wrap canvas{width:100%!important;max-width:100%;}
+@media(max-width:600px){.chart-wrap{height:240px;}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 0 0;font-size:12px;color:var(--muted);}
+.legend span{display:flex;align-items:center;gap:6px;}
+.ldot{width:10px;height:10px;border-radius:50%;}
+.lline{width:18px;height:3px;border-radius:2px;}
+
+/* intercept pills under graph */
+.int-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+@media(max-width:600px){.int-pills{grid-template-columns:1fr;}}
+.pill{border-radius:10px;padding:11px 13px;}
+.pill-y{background:rgba(78,205,196,0.07);border:1px solid rgba(78,205,196,0.2);}
+.pill-x{background:rgba(255,159,243,0.07);border:1px solid rgba(255,159,243,0.2);}
+.pill-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:3px;}
+.pill-y .pill-label{color:var(--accent2);}
+.pill-x .pill-label{color:var(--pink);}
+.pill-coord{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:#fff;margin-bottom:2px;}
+.pill-method{font-size:11px;color:var(--muted);}
+.pill-steps{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);line-height:1.8;margin-top:4px;}
+.pill-steps span{display:block;}
+
+/* ── PLAYGROUND ── */
+.pg-card{background:var(--bg2);border:1px solid var(--border-hi);border-radius:20px;overflow:hidden;margin-top:44px;}
+.pg-head{padding:18px 26px;background:rgba(78,205,196,0.06);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.pg-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:#fff;}
+.pg-body{padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+@media(max-width:720px){.pg-body{grid-template-columns:1fr;}}
+.ctrl-group{display:flex;flex-direction:column;gap:14px;}
+.ctrl-row{display:flex;flex-direction:column;gap:7px;}
+.ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500;}
+.ctrl-name{color:var(--muted);}
+.ctrl-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--bg3);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid var(--bg2);}
+.sm::-webkit-slider-thumb{background:var(--accent);}
+.sb::-webkit-slider-thumb{background:var(--accent2);}
+.pg-eq{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 18px;font-family:'DM Mono',monospace;font-size:19px;font-weight:500;text-align:center;color:#fff;}
+.pg-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;}
+@media(max-width:600px){.pg-3col{grid-template-columns:1fr;}}
+.pg-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center;}
+.pg-box-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.pg-box-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;margin-top:2px;}
+.pg-int-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+@media(max-width:600px){.pg-int-pair{grid-template-columns:1fr;}}
+.pg-int-box{border-radius:10px;padding:11px 13px;}
+.pg-int-y{background:rgba(78,205,196,0.06);border:1px solid rgba(78,205,196,0.18);}
+.pg-int-x{background:rgba(255,159,243,0.06);border:1px solid rgba(255,159,243,0.18);}
+.pg-int-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.pg-int-y .pg-int-label{color:var(--accent2);}
+.pg-int-x .pg-int-label{color:var(--pink);}
+.pg-int-val{font-family:'DM Mono',monospace;font-size:13px;color:#fff;margin-bottom:5px;}
+.pg-int-steps{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);line-height:1.9;white-space:pre-line;}
+.pg-slope-note{font-size:13px;color:var(--muted);margin-top:4px;}
+.pg-tbl-wrap{overflow-x:auto;margin-top:12px;}
+.pg-tbl{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:12px;background:var(--bg3);border-radius:10px;overflow:hidden;}
+.pg-tbl th{padding:7px 10px;background:rgba(255,255,255,.04);color:var(--muted);font-size:11px;}
+.pg-tbl td{padding:6px 10px;text-align:center;border-top:1px solid var(--border);}
+.pg-tbl td.xc{color:var(--red);}
+.pg-tbl td.yc{color:var(--accent3);font-weight:500;}
+
+/* ── CHEAT SHEET ── */
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;}
+.cheat-card{background:var(--bg2);border:1px solid var(--border-hi);border-top:3px solid var(--clr,var(--accent));border-radius:14px;padding:16px;transition:all .2s;position:relative;overflow:hidden;}
+.cheat-card::after{content:'';position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.07;background:var(--clr,var(--accent));pointer-events:none;}
+.cheat-card:hover{transform:translateY(-3px);}
+.eq-a{--clr:#7c6af5;}.eq-b{--clr:#51cf66;}.eq-c{--clr:#4ecdc4;}.eq-d{--clr:#f7b731;}.eq-e{--clr:#ff6b6b;}.eq-f{--clr:#ff9ff3;}
+.cheat-letter{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.5;margin-bottom:5px;}
+.cheat-eq{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;color:#fff;margin-bottom:10px;}
+.cheat-slope{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:8px;}
+.cheat-slope span:last-child{color:var(--text);font-family:'DM Mono',monospace;}
+.cheat-int-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+@media(max-width:600px){.cheat-int-pair{grid-template-columns:1fr;}}
+.cheat-int{border-radius:8px;padding:8px 10px;}
+.cheat-int-y{background:rgba(78,205,196,0.07);border:1px solid rgba(78,205,196,0.18);}
+.cheat-int-x{background:rgba(255,159,243,0.07);border:1px solid rgba(255,159,243,0.18);}
+.cheat-int-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.cheat-int-y .cheat-int-label{color:var(--accent2);}
+.cheat-int-x .cheat-int-label{color:var(--pink);}
+.cheat-int-val{font-family:'DM Mono',monospace;font-size:12px;color:#fff;margin-bottom:3px;}
+.cheat-int-calc{font-size:11px;color:var(--muted);line-height:1.5;}
+.dir-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+.dir-up{background:rgba(81,207,102,.1);color:var(--green);}
+.dir-down{background:rgba(255,107,107,.1);color:var(--red);}
+
+.footer{text-align:center;padding:36px 0 16px;font-size:13px;color:var(--muted);}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:3px;}
+</style>
+</head>
+<body>
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag"><div class="hero-dot"></div> Tyler's Math Playbook</div>
+  <h1>Graph <span>Linear</span><br>Relations</h1>
+  <p class="hero-sub">The full interactive dashboard — crack the cypher, find every intercept, explore all 6 equations, and build your own line.</p>
+</div>
+
+<!-- 01 CYPHER -->
+<div class="section-title"><span class="chip">01</span> The Cypher — y = mx + b</div>
+<div class="cypher-card">
+  <p style="color:var(--muted);font-size:14px;margin-bottom:4px;">Every straight-line graph uses the same four-part code. Know this formula and you can decode any linear equation instantly.</p>
+  <div class="formula-box"><span class="fy">y</span> = <span class="fm">m</span><span class="fx">x</span> + <span class="fb">b</span></div>
+  <div class="cypher-grid">
+    <div class="ci"><div class="ci-sym" style="color:var(--accent3);">y</div><div class="ci-label">The Output</div><div class="ci-desc">The answer after plugging in x. It's the vertical coordinate of every point on the graph.</div></div>
+    <div class="ci"><div class="ci-sym" style="color:var(--accent);">m</div><div class="ci-label">The Slope</div><div class="ci-desc">How steep the line is. Positive = goes up left→right. Negative = goes down. Bigger = steeper.</div></div>
+    <div class="ci"><div class="ci-sym" style="color:var(--red);">x</div><div class="ci-label">The Input</div><div class="ci-desc">You choose any number for x. Plug it into the equation to get one (x, y) point to plot on the graph.</div></div>
+    <div class="ci"><div class="ci-sym" style="color:var(--accent2);">b</div><div class="ci-label">The Y-Intercept</div><div class="ci-desc">Where the line crosses the vertical y-axis. This is your y value when x = 0 — always just the b value!</div></div>
+  </div>
+
+  <div class="sub-label">The Two Intercepts — What They Are & How To Find Them</div>
+  <div class="int-grid">
+    <div class="int-box int-y">
+      <div class="int-title">Y-Intercept — crosses the y-axis</div>
+      <div class="int-rule">Set x = 0, then solve for y</div>
+      <div class="int-steps">
+        <span>→ Start with: y = mx + b</span>
+        <span>→ Plug in x = 0: y = m(0) + b</span>
+        <span>→ m × 0 = 0, so: y = 0 + b</span>
+        <span>→ Answer: y = b</span>
+      </div>
+      <div class="int-desc">The y-intercept is ALWAYS just the <strong style="color:var(--accent2);">b value</strong>. No algebra needed — you can read it straight from the equation. The point is always <strong style="color:var(--accent2);">(0, b)</strong>.</div>
+    </div>
+    <div class="int-box int-x">
+      <div class="int-title">X-Intercept — crosses the x-axis</div>
+      <div class="int-rule">Set y = 0, then solve for x</div>
+      <div class="int-steps">
+        <span>→ Start with: 0 = mx + b</span>
+        <span>→ Subtract b: −b = mx</span>
+        <span>→ Divide by m: −b ÷ m = x</span>
+        <span>→ Answer: x = −b/m</span>
+      </div>
+      <div class="int-desc">The x-intercept requires algebra. The formula is always <strong style="color:var(--pink);">x = −b ÷ m</strong>. The result can be a whole number, decimal, or fraction — all are valid. The point is always <strong style="color:var(--pink);">(x, 0)</strong>.</div>
+    </div>
+  </div>
+
+  <div class="sub-label">Slope Direction</div>
+  <div class="slope-grid">
+    <div class="slope-box slope-pos">
+      <div class="slope-icon">↗ Positive Slope (m &gt; 0)</div>
+      <div class="slope-label">Line rises left → right</div>
+      <div class="slope-desc">Equations a, b, c, d — bigger m = steeper climb. Slope of 3 is steeper than slope of 1.</div>
+    </div>
+    <div class="slope-box slope-neg">
+      <div class="slope-icon">↘ Negative Slope (m &lt; 0)</div>
+      <div class="slope-label">Line falls left → right</div>
+      <div class="slope-desc">Equations e, f — like rolling downhill. Negative × negative = positive y on the left side!</div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 STEPS -->
+<div class="section-title"><span class="chip">02</span> How to Solve Every Problem</div>
+<div class="steps-grid">
+  <div class="step-card"><div class="step-num">01</div><div class="step-body"><div class="step-title">Read m and b from the equation</div><div class="step-desc">The number multiplied by x is the slope (m). The number added or subtracted at the end is the y-intercept (b).</div></div></div>
+  <div class="step-card"><div class="step-num">02</div><div class="step-body"><div class="step-title">Find the y-intercept</div><div class="step-desc">The y-intercept is always just b. Set x = 0 and plug in: y = m(0) + b = b. Plot the point (0, b) on the y-axis.</div></div></div>
+  <div class="step-card"><div class="step-num">03</div><div class="step-body"><div class="step-title">Find the x-intercept</div><div class="step-desc">Set y = 0 in the equation. Solve for x: subtract b, then divide by m. The formula is x = −b ÷ m. Plot the point (x, 0) on the x-axis.</div></div></div>
+  <div class="step-card"><div class="step-num">04</div><div class="step-body"><div class="step-title">Pick 5 x-values and build your table</div><div class="step-desc">Use −2, −1, 0, 1, 2. Plug each into the equation, solve for y, and record each (x, y) pair in the table.</div></div></div>
+  <div class="step-card"><div class="step-num">05</div><div class="step-body"><div class="step-title">Plot all points on the grid</div><div class="step-desc">Mark each (x, y) dot. The y-intercept and x-intercept are the most important landmarks — mark them clearly.</div></div></div>
+  <div class="step-card"><div class="step-num">06</div><div class="step-body"><div class="step-title">Draw the line and label everything</div><div class="step-desc">Connect the dots with a ruler. Add arrows on both ends. Label x-intercept, y-intercept, and both axes.</div></div></div>
+</div>
+
+<!-- 03 EQUATIONS -->
+<div class="section-title"><span class="chip">03</span> All 6 Equations</div>
+<div class="eq-nav">
+  <button class="eq-btn active" onclick="switchEq(0)">a) y = x + 3</button>
+  <button class="eq-btn" onclick="switchEq(1)">b) y = 2x</button>
+  <button class="eq-btn" onclick="switchEq(2)">c) y = 2x − 3</button>
+  <button class="eq-btn" onclick="switchEq(3)">d) y = 3x + 2</button>
+  <button class="eq-btn" onclick="switchEq(4)">e) y = −4x</button>
+  <button class="eq-btn" onclick="switchEq(5)">f) y = −5x + 1</button>
+</div>
+<div id="eqPanels"></div>
+
+<!-- 04 PLAYGROUND -->
+<div class="pg-card">
+  <div class="pg-head">
+    <div style="width:34px;height:34px;background:rgba(78,205,196,0.14);border-radius:10px;border:1px solid rgba(78,205,196,0.28);display:flex;align-items:center;justify-content:center;font-size:17px;">⚡</div>
+    <div>
+      <div class="pg-title">Build Your Own Line</div>
+      <div style="font-size:13px;color:var(--muted);">Drag the sliders — the graph, both intercept calculations, and table all update live.</div>
+    </div>
+  </div>
+  <div class="pg-body">
+    <div class="ctrl-group">
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span class="ctrl-name">Slope <span style="font-family:'DM Mono',monospace;color:var(--accent);">(m)</span></span>
+          <span class="ctrl-val" id="mVal" style="color:var(--accent);">+2</span>
+        </div>
+        <input type="range" class="sm" id="mSlider" min="-8" max="8" value="2" step="1" oninput="updatePG()">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px;"><span>−8</span><span>0</span><span>+8</span></div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-top">
+          <span class="ctrl-name">Y-Intercept <span style="font-family:'DM Mono',monospace;color:var(--accent2);">(b)</span></span>
+          <span class="ctrl-val" id="bVal" style="color:var(--accent2);">+3</span>
+        </div>
+        <input type="range" class="sb" id="bSlider" min="-8" max="8" value="3" step="1" oninput="updatePG()">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px;"><span>−8</span><span>0</span><span>+8</span></div>
+      </div>
+      <div class="pg-eq" id="pgEq">y = 2x + 3</div>
+      <div class="pg-3col">
+        <div class="pg-box"><div class="pg-box-label">Slope (m)</div><div class="pg-box-val" id="pgM" style="color:var(--accent);">2</div></div>
+        <div class="pg-box"><div class="pg-box-label">Y-Intercept</div><div class="pg-box-val" id="pgYI" style="color:var(--accent2);">(0, 3)</div></div>
+        <div class="pg-box"><div class="pg-box-label">X-Intercept</div><div class="pg-box-val" id="pgXI" style="color:var(--pink);">(−1.5, 0)</div></div>
+      </div>
+
+      <!-- BOTH intercept live calc steps -->
+      <div class="pg-int-pair">
+        <div class="pg-int-box pg-int-y">
+          <div class="pg-int-label">Y-Intercept — how we found it</div>
+          <div class="pg-int-val" id="pgYCoord" style="color:var(--accent2);">(0, 3)</div>
+          <div class="pg-int-steps" id="pgYSteps"></div>
+        </div>
+        <div class="pg-int-box pg-int-x">
+          <div class="pg-int-label">X-Intercept — how we found it</div>
+          <div class="pg-int-val" id="pgXCoord" style="color:var(--pink);">(−1.5, 0)</div>
+          <div class="pg-int-steps" id="pgXSteps"></div>
+        </div>
+      </div>
+
+      <div class="pg-slope-note" id="pgNote"></div>
+      <div class="pg-tbl-wrap">
+        <table class="pg-tbl">
+          <thead><tr><th>x</th><th>calculation</th><th>y</th></tr></thead>
+          <tbody id="pgTbl"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="graph-card">
+        <div class="graph-head">
+          <span class="graph-eq" id="pgGrEq" style="color:var(--accent2);">y = 2x + 3</span>
+          <span class="graph-meta">live preview</span>
+        </div>
+        <div class="graph-body">
+          <div class="chart-wrap"><canvas id="pgChart"></canvas></div>
+          <div class="legend">
+            <span><span class="lline" style="background:var(--accent2)"></span> Line</span>
+            <span><span class="ldot" style="background:var(--accent2);border:2px solid #0b0c10;width:12px;height:12px;"></span> Y-intercept</span>
+            <span><span class="ldot" style="background:var(--pink);border:2px solid #0b0c10;width:12px;height:12px;"></span> X-intercept</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 CHEAT SHEET -->
+<div class="divider"></div>
+<div class="section-title"><span class="chip">05</span> Quick Cheat Sheet — All 6 Equations</div>
+<div class="cheat-grid" id="cheatGrid"></div>
+
+<div class="footer">Built for Tyler · Graph Linear Relations · y = mx + b · Every intercept explained<br>&copy; 2026 Ryan Elcock, All Rights Reserved.</div>
+</main>
+
+<script>
+const EQS = [
+  {
+    letter:'a', label:'y = x + 3', m:1, b:3,
+    color:'#7c6af5', fill:'rgba(124,106,245,0.1)',
+    rows:[['-2','(−2) + 3','1'],['-1','(−1) + 3','2'],['0','(0) + 3','3'],['1','(1) + 3','4'],['2','(2) + 3','5']],
+    xi:-3, xiFrac:null,
+    yintSteps:['Set x = 0:  y = (1)(0) + 3','           y = 0 + 3','Answer:    y = 3  →  point (0, 3)'],
+    xintSteps:['Set y = 0:  0 = x + 3','Subtract 3: −3 = x','Answer:    x = −3  →  point (−3, 0)'],
+    slopeNote:'Slope = 1 — rises 1 unit up for every 1 right. Gentle 45° angle.',
+    yNote:'The b value is 3, so the y-intercept is (0, 3). The line starts 3 units above the origin.',
+    xNote:'x = −b/m = −3/1 = −3. The line crosses the x-axis 3 units to the LEFT of the origin.',
+    tip:'Slope 1 = 45° angle. The y-intercept (0, 3) is above the x-axis. The x-intercept (−3, 0) is to the left of the y-axis. These two points alone are enough to draw the whole line.',
+    bc:'bp', bt:'positive', dir:'↗ rises left to right'
+  },
+  {
+    letter:'b', label:'y = 2x', m:2, b:0,
+    color:'#51cf66', fill:'rgba(81,207,102,0.1)',
+    rows:[['-2','2(−2)','−4'],['-1','2(−1)','−2'],['0','2(0)','0'],['1','2(1)','2'],['2','2(2)','4']],
+    xi:0, xiFrac:null,
+    yintSteps:['Set x = 0:  y = 2(0)','           y = 0','Answer:    y = 0  →  point (0, 0) the origin'],
+    xintSteps:['Set y = 0:  0 = 2x','Divide by 2: 0 = x','Answer:    x = 0  →  point (0, 0) the origin'],
+    slopeNote:'Slope = 2 — rises 2 units up for every 1 right. Twice as steep as slope of 1.',
+    yNote:'b = 0, so y-intercept is (0, 0) — the ORIGIN. No shift up or down. The line passes straight through the centre.',
+    xNote:'x = −b/m = −0/2 = 0. Because b = 0, both intercepts land at the same point: the origin (0, 0). Special case!',
+    tip:'When b = 0, BOTH intercepts are at the origin (0, 0) — the same point. The line cuts straight through the centre of the graph. This always happens when there is no b value.',
+    bc:'bp', bt:'positive', dir:'↗ rises left to right'
+  },
+  {
+    letter:'c', label:'y = 2x − 3', m:2, b:-3,
+    color:'#4ecdc4', fill:'rgba(78,205,196,0.1)',
+    rows:[['-2','2(−2) − 3','−7'],['-1','2(−1) − 3','−5'],['0','2(0) − 3','−3'],['1','2(1) − 3','−1'],['2','2(2) − 3','1']],
+    xi:1.5, xiFrac:'3/2',
+    yintSteps:['Set x = 0:  y = 2(0) − 3','           y = 0 − 3','Answer:    y = −3  →  point (0, −3)'],
+    xintSteps:['Set y = 0:  0 = 2x − 3','Add 3:      3 = 2x','Divide by 2: 1.5 = x','Answer:    x = 1.5  →  point (1.5, 0)'],
+    slopeNote:'Slope = 2 — same steepness as y = 2x (eq. b), just shifted down 3 units.',
+    yNote:'b = −3, so y-intercept is (0, −3) — BELOW the x-axis. The −3 pulls the whole line 3 units downward vs y = 2x.',
+    xNote:'x = −b/m = −(−3)/2 = 3/2 = 1.5. The negative b value shifts the x-intercept to the RIGHT of the origin.',
+    tip:'Compare to y = 2x: same slope (same angle), but the −3 shifts everything DOWN 3 units. The x-intercept moved from 0 to 1.5 because of that shift. Same hill, lower starting point.',
+    bc:'bp', bt:'positive', dir:'↗ rises left to right'
+  },
+  {
+    letter:'d', label:'y = 3x + 2', m:3, b:2,
+    color:'#f7b731', fill:'rgba(247,183,49,0.1)',
+    rows:[['-2','3(−2) + 2','−4'],['-1','3(−1) + 2','−1'],['0','3(0) + 2','2'],['1','3(1) + 2','5'],['2','3(2) + 2','8']],
+    xi:-2/3, xiFrac:'−2/3',
+    yintSteps:['Set x = 0:  y = 3(0) + 2','           y = 0 + 2','Answer:    y = 2  →  point (0, 2)'],
+    xintSteps:['Set y = 0:  0 = 3x + 2','Subtract 2: −2 = 3x','Divide by 3: x = −2/3 ≈ −0.667','Answer:    x = −2/3  →  point (−2/3, 0)'],
+    slopeNote:'Slope = 3 — steepest positive slope in this set. Y jumps 3 every step: −4, −1, 2, 5, 8.',
+    yNote:'b = 2, so y-intercept is (0, 2) — above the x-axis. The +2 lifts the whole line up and pushes the x-intercept left of the origin.',
+    xNote:'x = −b/m = −2/3 ≈ −0.667. A fractional result is completely normal! b and m don\'t always divide evenly. Always convert to decimal to plot.',
+    tip:'The x-intercept is a fraction (−2/3 ≈ −0.667). Fractions happen when b and m don\'t divide evenly — that\'s perfectly fine. The steep slope (3) and positive intercept (+2) keep the crossing close to zero.',
+    bc:'bp', bt:'positive', dir:'↗ rises left to right'
+  },
+  {
+    letter:'e', label:'y = −4x', m:-4, b:0,
+    color:'#ff6b6b', fill:'rgba(255,107,107,0.1)',
+    rows:[['-2','−4(−2)','8'],['-1','−4(−1)','4'],['0','−4(0)','0'],['1','−4(1)','−4'],['2','−4(2)','−8']],
+    xi:0, xiFrac:null,
+    yintSteps:['Set x = 0:  y = −4(0)','           y = 0','Answer:    y = 0  →  point (0, 0) the origin'],
+    xintSteps:['Set y = 0:  0 = −4x','Divide by −4: 0 = x','Answer:    x = 0  →  point (0, 0) the origin'],
+    slopeNote:'Slope = −4 — falls 4 units down for every 1 right. Steep negative slope.',
+    yNote:'b = 0, so y-intercept is (0, 0) — the origin. Same as eq. b, but the negative slope makes the line fall instead of rise. Both intercepts are the same point.',
+    xNote:'x = −b/m = −0/(−4) = 0. Because b = 0, both intercepts are at the origin. Key insight: neg × neg = pos, so y is positive when x is negative — the line starts HIGH on the left.',
+    tip:'Negative × negative = positive! At x = −2: (−4)(−2) = +8. The line falls steeply from top-left to bottom-right. Both intercepts share the origin (0, 0) because b = 0.',
+    bc:'bn', bt:'negative', dir:'↘ falls left to right'
+  },
+  {
+    letter:'f', label:'y = −5x + 1', m:-5, b:1,
+    color:'#ff9ff3', fill:'rgba(255,159,243,0.1)',
+    rows:[['-2','−5(−2) + 1','11'],['-1','−5(−1) + 1','6'],['0','−5(0) + 1','1'],['1','−5(1) + 1','−4'],['2','−5(2) + 1','−9']],
+    xi:0.2, xiFrac:'1/5',
+    yintSteps:['Set x = 0:  y = −5(0) + 1','           y = 0 + 1','Answer:    y = 1  →  point (0, 1)'],
+    xintSteps:['Set y = 0:  0 = −5x + 1','Subtract 1: −1 = −5x','Divide by −5: x = 1/5 = 0.2','Answer:    x = 0.2  →  point (0.2, 0)'],
+    slopeNote:'Slope = −5 — the steepest line in this entire assignment. Falls 5 units per step.',
+    yNote:'b = 1, so y-intercept is (0, 1) — just 1 unit above the x-axis. The tiny +1 barely lifts the line before the steep negative slope pulls it down.',
+    xNote:'x = −b/m = −1/(−5) = 1/5 = 0.2. Very close to the origin! The small b (+1) divided by the large slope (−5) gives a tiny x-intercept. Dividing two negatives gives a positive result.',
+    tip:'Steepest line of all 6! The x-intercept (0.2) is tiny because the steep slope (−5) crosses the x-axis almost immediately after the y-intercept (0, 1). Notice: −1 ÷ −5 = +0.2 — two negatives cancel.',
+    bc:'bn', bt:'negative', dir:'↘ falls left to right'
+  }
+];
+
+const charts = {};
+
+/* ── BUILD EQUATION PANELS ── */
+function buildPanels() {
+  const c = document.getElementById('eqPanels');
+  EQS.forEach((eq, i) => {
+    const xi = eq.xi;
+    const xiLabel = eq.xiFrac ? `${xi > 0 ? xi : xi} (= ${eq.xiFrac})` : `${xi}`;
+    const div = document.createElement('div');
+    div.className = 'eq-panel' + (i===0?' active':'');
+    div.id = 'p'+i;
+    div.innerHTML = `
+<div class="panel-layout">
+  <div class="panel-left">
+
+    <div class="val-card">
+      <div class="card-head ch-purple">Table of Values</div>
+      <table class="val-table">
+        <tr><th>x</th><th>Calculation</th><th>y</th></tr>
+        ${eq.rows.map(r=>`<tr><td class="tx">${r[0]}</td><td class="tc">${r[1]}</td><td class="ty">${r[2]}</td></tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="bd-card">
+      <div class="card-head ch-teal">Full Breakdown</div>
+      <div class="bd-body">
+
+        <div class="bd-row">
+          <div class="bd-lbl">Slope (m)</div>
+          <div class="bd-val"><span style="color:var(--accent);font-size:16px;">${eq.m}</span><span class="badge ${eq.bc}">${eq.bt}</span></div>
+          <div class="bd-note">${eq.dir} — ${eq.slopeNote}</div>
+        </div>
+
+        <div class="bd-row">
+          <div class="bd-lbl">Y-Intercept (b) — set x = 0, solve for y</div>
+          <div class="bd-val"><span style="color:var(--accent2);font-size:16px;">(0, ${eq.b})</span></div>
+          <div class="bd-steps">${eq.yintSteps.map(s=>`<span>${s}</span>`).join('')}</div>
+          <div class="bd-note">${eq.yNote}</div>
+        </div>
+
+        <div class="bd-row">
+          <div class="bd-lbl">X-Intercept — set y = 0, solve for x</div>
+          <div class="bd-val"><span style="color:var(--pink);font-size:16px;">(${xiLabel}, 0)</span></div>
+          <div class="bd-steps">${eq.xintSteps.map(s=>`<span>${s}</span>`).join('')}</div>
+          <div class="bd-note">${eq.xNote}</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-head">Pro Tip</div>
+      <div class="tip-body">${eq.tip}</div>
+    </div>
+
+  </div>
+
+  <div>
+    <div class="graph-card">
+      <div class="graph-head">
+        <span class="graph-eq" style="color:${eq.color}">${eq.label}</span>
+        <span class="graph-meta">m = ${eq.m} &nbsp;|&nbsp; b = ${eq.b}</span>
+      </div>
+      <div class="graph-body">
+        <div class="chart-wrap"><canvas id="chart${i}"></canvas></div>
+        <div class="legend">
+          <span><span class="lline" style="background:${eq.color}"></span>${eq.label}</span>
+          <span><span class="ldot" style="background:var(--accent2);border:2px solid #0b0c10;"></span>Y-intercept (0, ${eq.b})</span>
+          <span><span class="ldot" style="background:var(--pink);border:2px solid #0b0c10;"></span>X-intercept (${xiLabel}, 0)</span>
+        </div>
+        <div class="int-pills">
+          <div class="pill pill-y">
+            <div class="pill-label">Y-Intercept</div>
+            <div class="pill-coord">(0, ${eq.b})</div>
+            <div class="pill-method">Set x = 0 → y = b</div>
+            <div class="pill-steps">${eq.yintSteps.map(s=>`<span>${s}</span>`).join('')}</div>
+          </div>
+          <div class="pill pill-x">
+            <div class="pill-label">X-Intercept</div>
+            <div class="pill-coord">(${xiLabel}, 0)</div>
+            <div class="pill-method">Set y = 0 → x = −b/m</div>
+            <div class="pill-steps">${eq.xintSteps.map(s=>`<span>${s}</span>`).join('')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+    c.appendChild(div);
+  });
+}
+
+/* ── BUILD CHARTS — linear x-axis so fractional intercepts plot correctly ── */
+function buildCharts() {
+  EQS.forEach((eq, i) => {
+    const pts = [-4,-3,-2,-1,0,1,2,3,4].map(x=>({x, y: eq.m*x+eq.b}));
+    const yVals = pts.map(p=>p.y);
+    const yPad = 2;
+    const yMin = Math.min(...yVals) - yPad;
+    const yMax = Math.max(...yVals) + yPad;
+
+    charts[i] = new Chart(document.getElementById('chart'+i), {
+      type:'scatter',
+      data:{datasets:[
+        {
+          type:'line', label:'line',
+          data: pts,
+          borderColor: eq.color, backgroundColor: eq.fill,
+          borderWidth:2.5, pointRadius:4, pointHoverRadius:6,
+          pointBackgroundColor: eq.color,
+          tension:0, fill:false, order:3,
+          parsing:{xAxisKey:'x',yAxisKey:'y'}
+        },
+        {
+          type:'scatter', label:'Y-intercept',
+          data:[{x:0, y:eq.b}],
+          backgroundColor:'#4ecdc4', borderColor:'#0b0c10', borderWidth:2,
+          pointRadius:10, pointHoverRadius:12,
+          order:1
+        },
+        {
+          type:'scatter', label:'X-intercept',
+          data:[{x:eq.xi, y:0}],
+          backgroundColor:'#ff9ff3', borderColor:'#0b0c10', borderWidth:2,
+          pointRadius:10, pointHoverRadius:12,
+          order:2
+        }
+      ]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            callbacks:{
+              label: ctx=>{
+                if(ctx.datasetIndex===0) return `(${ctx.parsed.x}, ${ctx.parsed.y})`;
+                if(ctx.datasetIndex===1) return `Y-intercept: (0, ${eq.b})  ← set x=0`;
+                if(ctx.datasetIndex===2){
+                  const xi = eq.xiFrac ? `${eq.xi} = ${eq.xiFrac}` : `${eq.xi}`;
+                  return `X-intercept: (${xi}, 0)  ← set y=0`;
+                }
+              }
+            },
+            backgroundColor:'#1a1d26', borderColor:'rgba(255,255,255,0.1)',
+            borderWidth:1, titleColor:'#fff', bodyColor:'#7a7f96', padding:10,
+          }
+        },
+        scales:{
+          x:{
+            type:'linear', min:-4.5, max:4.5,
+            title:{display:true, text:'x-axis', color:'#7a7f96', font:{size:11}},
+            grid:{color:'rgba(255,255,255,0.05)'},
+            ticks:{color:'#7a7f96', font:{size:11}, stepSize:1},
+            border:{color:'rgba(255,255,255,0.12)'}
+          },
+          y:{
+            min:yMin, max:yMax,
+            title:{display:true, text:'y-axis', color:'#7a7f96', font:{size:11}},
+            grid:{color:'rgba(255,255,255,0.05)'},
+            ticks:{color:'#7a7f96', font:{size:11}},
+            border:{color:'rgba(255,255,255,0.12)'}
+          }
+        }
+      }
+    });
+  });
+}
+
+/* ── CHEAT SHEET ── */
+function buildCheat() {
+  const g = document.getElementById('cheatGrid');
+  const cls = ['eq-a','eq-b','eq-c','eq-d','eq-e','eq-f'];
+  EQS.forEach((eq,i)=>{
+    const d = document.createElement('div');
+    d.className = `cheat-card ${cls[i]}`;
+    const xi = eq.xi;
+    const xiLabel = eq.xiFrac ? `${xi} (= ${eq.xiFrac})` : `${xi}`;
+    const dir = eq.m>=0
+      ? `<div class="dir-badge dir-up">↗ Goes up</div>`
+      : `<div class="dir-badge dir-down">↘ Goes down</div>`;
+    d.innerHTML=`
+      <div class="cheat-letter">Equation ${eq.letter}</div>
+      <div class="cheat-eq">${eq.label}</div>
+      <div class="cheat-slope"><span>Slope (m)</span><span>${eq.m}</span></div>
+      <div class="cheat-int-pair">
+        <div class="cheat-int cheat-int-y">
+          <div class="cheat-int-label">Y-Intercept</div>
+          <div class="cheat-int-val">(0, ${eq.b})</div>
+          <div class="cheat-int-calc">Set x=0 → y = b = ${eq.b}</div>
+        </div>
+        <div class="cheat-int cheat-int-x">
+          <div class="cheat-int-label">X-Intercept</div>
+          <div class="cheat-int-val">(${xiLabel}, 0)</div>
+          <div class="cheat-int-calc">Set y=0 → x = −${eq.b}÷${eq.m} = ${xi}</div>
+        </div>
+      </div>
+      ${dir}`;
+    g.appendChild(d);
+  });
+}
+
+/* ── PLAYGROUND ── */
+let pgChart;
+function fmtEq(m,b){
+  let s='y = ';
+  if(m===0) return s+b;
+  if(m===1) s+='x'; else if(m===-1) s+='−x'; else s+=(m<0?'−'+Math.abs(m):m)+'x';
+  if(b>0) s+=' + '+b; else if(b<0) s+=' − '+Math.abs(b);
+  return s;
+}
+
+function initPG(){
+  pgChart = new Chart(document.getElementById('pgChart'),{
+    type:'scatter',
+    data:{datasets:[
+      {type:'line',label:'line',data:[],borderColor:'#4ecdc4',backgroundColor:'rgba(78,205,196,0.08)',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#4ecdc4',tension:0,fill:false,order:3,parsing:{xAxisKey:'x',yAxisKey:'y'}},
+      {type:'scatter',label:'Y-int',data:[],backgroundColor:'#4ecdc4',borderColor:'#0b0c10',borderWidth:2,pointRadius:10,order:1},
+      {type:'scatter',label:'X-int',data:[],backgroundColor:'#ff9ff3',borderColor:'#0b0c10',borderWidth:2,pointRadius:10,order:2}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>{
+          if(ctx.datasetIndex===0) return `(${ctx.parsed.x}, ${ctx.parsed.y})`;
+          if(ctx.datasetIndex===1) return `Y-intercept (set x=0)`;
+          if(ctx.datasetIndex===2) return `X-intercept (set y=0)`;
+        }},backgroundColor:'#1a1d26',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#fff',bodyColor:'#7a7f96',padding:10}
+      },
+      scales:{
+        x:{type:'linear',min:-5.5,max:5.5,title:{display:true,text:'x-axis',color:'#7a7f96'},grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7a7f96',font:{size:11},stepSize:1},border:{color:'rgba(255,255,255,0.12)'}},
+        y:{min:-22,max:22,title:{display:true,text:'y-axis',color:'#7a7f96'},grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7a7f96',font:{size:11}},border:{color:'rgba(255,255,255,0.12)'}}
+      }
+    }
+  });
+  updatePG();
+}
+
+function updatePG(){
+  const m=parseInt(document.getElementById('mSlider').value);
+  const b=parseInt(document.getElementById('bSlider').value);
+  const xs=[-5,-4,-3,-2,-1,0,1,2,3,4,5];
+  const eq=fmtEq(m,b);
+
+  document.getElementById('mVal').textContent=m>=0?'+'+m:m;
+  document.getElementById('bVal').textContent=b>=0?'+'+b:b;
+  document.getElementById('pgEq').textContent=eq;
+  document.getElementById('pgGrEq').textContent=eq;
+  document.getElementById('pgM').textContent=m;
+
+  // Y-intercept
+  const yCoord=`(0, ${b})`;
+  document.getElementById('pgYI').textContent=yCoord;
+  document.getElementById('pgYCoord').textContent=yCoord;
+  const mStr=m<0?`−${Math.abs(m)}`:String(m);
+  document.getElementById('pgYSteps').textContent=
+    `Set x = 0:  y = ${mStr}(0) + ${b}\n           y = 0 + ${b}\nAnswer:    y = ${b}`;
+
+  // X-intercept
+  const noteEl=document.getElementById('pgNote');
+  let xi, xiStr, xSteps;
+  if(m===0){
+    xiStr = b===0?'Entire x-axis':'None (horizontal)';
+    xSteps = `Set y = 0:  0 = ${b}\nThis is ${b===0?'always true':'never true'}\n→ No single x-intercept.`;
+    document.getElementById('pgXI').textContent=b===0?'All x':'None';
+    document.getElementById('pgXCoord').textContent=b===0?'Whole x-axis':'None';
+    noteEl.innerHTML='<span style="color:#7a7f96;">→ Zero slope — horizontal line, no unique x-intercept</span>';
+  } else {
+    xi=-b/m;
+    const clean=Number.isInteger(xi);
+    xiStr=`(${clean?xi:xi.toFixed(2)}, 0)`;
+    document.getElementById('pgXI').textContent=xiStr;
+    document.getElementById('pgXCoord').textContent=xiStr;
+    const bPart=b>=0?`+ ${b}`:b;
+    xSteps=[
+      `Set y = 0:  0 = ${mStr}x ${bPart}`,
+      b!==0?`Move b:     ${-b} = ${mStr}x`:'Already:   0 = mx → x = 0',
+      b!==0?`Divide:     x = ${-b} ÷ ${m} = ${clean?xi:xi.toFixed(3)}`:'',
+      `Answer:    x = ${clean?xi:xi.toFixed(2)}  →  ${xiStr}`
+    ].filter(Boolean).join('\n');
+    if(m>0) noteEl.innerHTML='<span style="color:#51cf66;">↗ Positive slope — line rises left to right</span>';
+    else noteEl.innerHTML='<span style="color:#ff6b6b;">↘ Negative slope — line falls left to right</span>';
+  }
+  document.getElementById('pgXSteps').textContent=xSteps;
+
+  // table
+  document.getElementById('pgTbl').innerHTML=[-2,-1,0,1,2].map(x=>{
+    const y=m*x+b;
+    const bPart=b>0?`+ ${b}`:b<0?`− ${Math.abs(b)}`:'';
+    const calc=m===0?`${b}`:`${mStr}(${x}) ${bPart}`;
+    return `<tr><td class="xc">${x}</td><td>${calc}</td><td class="yc">${y}</td></tr>`;
+  }).join('');
+
+  // chart update
+  pgChart.data.datasets[0].data=xs.map(x=>({x,y:m*x+b}));
+  pgChart.data.datasets[1].data=[{x:0,y:b}];
+  pgChart.data.datasets[2].data=m!==0?[{x:-b/m,y:0}]:[];
+  pgChart.update('none');
+}
+
+function switchEq(idx){
+  document.querySelectorAll('.eq-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.eq-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+buildPanels();
+buildCharts();
+buildCheat();
+initPG();
+</script>
+</body>
+</html>
